@@ -1,4 +1,4 @@
-import { normalizeOrigin, validEmail, validTurnstileResult, validateInquiry } from "./validation.ts";
+import { normalizeOrigin, validEmail, validTurnstileResult, validateInquiry, hashRateLimitKey } from "./validation.ts";
 
 function assertEquals(actual: unknown, expected: unknown): void {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {
@@ -78,4 +78,13 @@ Deno.test("validTurnstileResult rejects stale, future and invalid challenge time
   assertEquals(validTurnstileResult({ ...base, challenge_ts: "2026-12-17T00:04:59.000Z" }, "cedgroup.example", now), false);
   assertEquals(validTurnstileResult({ ...base, challenge_ts: "2026-12-17T00:10:30.000Z" }, "cedgroup.example", now), true);
   assertEquals(validTurnstileResult({ ...base, challenge_ts: "not-a-date" }, "cedgroup.example", now), false);
+});
+
+Deno.test("hashRateLimitKey is deterministic, normalized, and secret-bound", async () => {
+  const first = await hashRateLimitKey(" Alex@Example.com ", "a-long-private-secret");
+  const normalized = await hashRateLimitKey("alex@example.com", "a-long-private-secret");
+  const otherSecret = await hashRateLimitKey("alex@example.com", "another-private-secret");
+  assertEquals(first.length, 64);
+  assertEquals(first, normalized);
+  assertEquals(first === otherSecret, false);
 });

@@ -52,7 +52,7 @@ The static site loads `public-cms.js` as a read-only browser client. The site lo
 
 ## Rate limiting and abuse monitoring
 
-A private table stores HMAC-SHA256 email digests and aggregate counters, never raw email addresses. The server-only RPC permits three successfully Turnstile-verified submissions per normalized email address per 15-minute window. A blocked request receives HTTP 429 and a `Retry-After` header. Browser roles cannot access the private table or execute the RPC; only the service-role backend can call it. Inquiry rows are still inserted using the anon key under table RLS. This is per-email throttling, not per-IP throttling: someone using many distinct email addresses can distribute requests across limits.
+A private table stores HMAC-SHA256 email digests and aggregate counters, never raw email addresses; inactive digest rows are purged after 30 days. The server-only RPC permits three successfully Turnstile-verified submissions per normalized email address per 15-minute window. A blocked request receives HTTP 429 and a `Retry-After` header. Browser roles cannot access the private table or execute the RPC; only the service-role backend can call it. Inquiry rows are still inserted using the anon key under table RLS. This is per-email throttling, not per-IP throttling: someone using many distinct email addresses can distribute requests across limits.
 
 ## Current limitations
 

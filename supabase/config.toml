@@ -7,3 +7,7 @@ verify_jwt = false
 # verifies the user's trusted app_metadata.role claim.
 [functions.admin-abuse-metrics]
 verify_jwt = true
+
+# Email delivery worker: only service-role JWT calls are accepted.
+[functions.deliver-admin-notification-email]
+verify_jwt = true

@@ -26,6 +26,8 @@ alter table public.inquiries enable row level security;
 -- Public and signed-in visitors can create a new inquiry only.
 -- Column-level grants prevent callers from setting status or admin notes.
 grant usage on schema public to anon, authenticated;
+-- Remove any broad default table grants before applying least-privilege grants.
+revoke all on public.inquiries from anon, authenticated;
 grant insert (name, email, service, goal)
   on public.inquiries to anon, authenticated;
 

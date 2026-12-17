@@ -1,0 +1,50 @@
+name: Inquiry function tests
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/submit-inquiry/**"
+      - "supabase/functions/deliver-admin-notification-email/**"
+      - "supabase/functions/deliver-admin-notification-email/**"
+      - "supabase/migrations/20261217050000_ced_group_email_delivery_claim.sql"
+      - "supabase/config.toml"
+      - "supabase/functions/admin-abuse-metrics/**"
+      - "admin/notifications.js"
+      - "admin/security-center.js"
+      - "admin/index.html"
+      - "supabase/migrations/20261217030000_ced_group_admin_notifications.sql"
+      - "supabase/migrations/20261217040000_ced_group_notification_delivery.sql"
+      - "supabase/migrations/20261217020000_ced_group_inquiry_rate_limits.sql"
+      - ".github/workflows/inquiry-tests.yml"
+  push:
+    branches:
+      - main
+      - feat/ced-group-admin-foundation
+    paths:
+      - "supabase/functions/submit-inquiry/**"
+      - ".github/workflows/inquiry-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Validate inquiry input and origin rules
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Run inquiry validation tests
+        run: deno test --deny-net supabase/functions/submit-inquiry/validation_test.ts
+      - name: Type-check inquiry validation
+        run: deno check --no-remote supabase/functions/submit-inquiry/validation.ts
+      - name: Type-check inquiry Edge Function
+        run: deno check supabase/functions/submit-inquiry/index.ts
+      - name: Type-check administrator email delivery function
+        run: deno check supabase/functions/deliver-admin-notification-email/index.ts
+      - name: Type-check admin abuse metrics function
+        run: deno check supabase/functions/admin-abuse-metrics/index.ts

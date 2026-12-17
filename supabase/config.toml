@@ -2,3 +2,12 @@
 # allowlist and Cloudflare Turnstile verification. No other function is public.
 [functions.submit-inquiry]
 verify_jwt = false
+
+# Admin-only metrics require a valid Supabase user JWT; the handler also
+# verifies the user's trusted app_metadata.role claim.
+[functions.admin-abuse-metrics]
+verify_jwt = true
+
+# Email delivery worker: only service-role JWT calls are accepted.
+[functions.deliver-admin-notification-email]
+verify_jwt = true

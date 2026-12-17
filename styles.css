@@ -51,3 +51,14 @@ html{scroll-padding-top:90px}
 @media(hover:hover){.hero-content .button:hover{background:var(--gold-bright)}.text-link:hover,.underlined-link:hover{color:#a18451}}
 @media(prefers-reduced-motion:reduce){.ticker-track,.live-dot,.orbit{animation:none}.reveal{opacity:1;transform:none}}
 @media(max-width:600px){.live-status{font-size:8px}.ticker{padding:14px 0}.ticker-track{gap:25px;font-size:8px}.back-top{right:14px;bottom:14px}}
+
+
+/* Interactive live hero field */
+.hero{isolation:isolate}
+.hero-grid{z-index:-2}
+.hero-particles{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.78}
+.hero-content,.hero-aside,.hero-bottom{z-index:1}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(560px circle at var(--pointer-x,72%) var(--pointer-y,42%),rgba(198,166,107,.105),transparent 68%);transition:background .12s linear}
+.orbit{will-change:transform}
+@media(hover:hover) and (pointer:fine){.hero{cursor:crosshair}.hero-content a{cursor:pointer}}
+@media(prefers-reduced-motion:reduce){.hero-particles{display:none}.hero:before{display:none}}

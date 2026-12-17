@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "supabase/functions/submit-inquiry/**"
+      - "supabase/functions/admin-abuse-metrics/**"
+      - "supabase/migrations/20261217020000_ced_group_inquiry_rate_limits.sql"
       - ".github/workflows/inquiry-tests.yml"
   push:
     branches:
@@ -31,3 +33,5 @@ jobs:
         run: deno test --deny-net supabase/functions/submit-inquiry/validation_test.ts
       - name: Type-check inquiry validation
         run: deno check --no-remote supabase/functions/submit-inquiry/validation.ts
+      - name: Type-check admin abuse metrics function
+        run: deno check supabase/functions/admin-abuse-metrics/index.ts

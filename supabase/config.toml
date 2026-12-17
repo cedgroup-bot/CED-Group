@@ -1,0 +1,4 @@
+# Public inquiry submission is protected inside the handler by an exact origin
+# allowlist and Cloudflare Turnstile verification. No other function is public.
+[functions.submit-inquiry]
+verify_jwt = false

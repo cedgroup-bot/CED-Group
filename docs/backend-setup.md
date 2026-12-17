@@ -1,35 +1,50 @@
 # CED Group backend foundation
 
-This repository contains the first database migration for a dedicated CED Group inquiry backend.
+This repository contains the inquiry database migration and a public Edge Function for securely receiving website inquiries.
 
-## Scope
+## Data and access model
 
-- Stores website inquiries in `public.inquiries`.
-- Allows visitors to insert only their name, email, selected service, and project goal.
-- Keeps inquiry reads private to administrators.
-- Lets administrators update workflow status and private notes.
-- Uses trusted Supabase `app_metadata.role = "admin"` for authorization.
-- Does not use `user_metadata` for privileges.
-- Does not expose a service-role key or secret key to the website.
+- Stores submissions in `public.inquiries`.
+- Visitors can insert only name, email, service, and project goal.
+- Visitors cannot read, update, or delete submissions.
+- Admin access uses trusted Supabase `app_metadata.role = "admin"`; never use user-editable `user_metadata` for authorization.
+- The Edge Function uses only the project's publishable/anon key and relies on the table's RLS policy. No service-role or secret API key is exposed to the browser.
 
-## Important: dedicated project required
+## Dedicated project required
 
-Do not apply this migration to Omni, PeopleHub, Bluebook Lite, or another unrelated Supabase project. Create or select a dedicated CED Group Supabase project first. Confirm its organization and any quoted cost before creating it.
+Do not apply this migration or deploy this function to Omni, PeopleHub, Bluebook Lite, or another unrelated Supabase project. A dedicated CED Group Supabase project must be selected first. Confirm its organization and any quoted cost before creating it.
 
-## Apply the migration
+## Database setup
 
-Apply `supabase/migrations/20261217000000_ced_group_inquiries.sql` to the dedicated CED Group project using its SQL migration workflow. Then verify:
+Apply `supabase/migrations/20261217000000_ced_group_inquiries.sql` to the dedicated CED Group project. Verify:
 
-1. `public.inquiries` exists and Row Level Security is enabled.
-2. `anon` can insert the allowed inquiry columns.
+1. `public.inquiries` exists and RLS is enabled.
+2. `anon` can insert the four allowed visitor columns.
 3. `anon` cannot select, update, or delete inquiries.
 4. An ordinary authenticated user cannot read inquiries.
 5. An administrator with trusted `app_metadata.role = "admin"` can read inquiries and update only `status`, `admin_notes`, and `updated_at`.
 
 Assign the admin role only through a trusted project-owner/admin process. Never let public signup or a profile form set this value. Existing sessions may need to refresh their JWT after the role is changed.
 
-## Not yet connected
+## Edge Function setup
 
-The current static GitHub Pages website does not submit the project brief to this database yet. This migration is the secured storage foundation, not a live inquiry endpoint or admin dashboard. The next implementation step is a server-side/Edge Function submission endpoint with input validation, abuse controls (rate limiting and CAPTCHA/Turnstile), and an authenticated admin interface.
+The function is `supabase/functions/submit-inquiry/index.ts`. Its platform JWT check is intentionally disabled because website visitors are not signed in; the handler enforces an exact configured origin and validates a Cloudflare Turnstile token before inserting through the anon key. The function fails closed if required configuration is missing.
+
+Set these Edge Function secrets in the dedicated CED Group project:
+
+- `CED_GROUP_SITE_ORIGIN`: exact HTTPS origin serving the website (scheme and host, no path).
+- `SUPABASE_URL`: the dedicated project's URL.
+- `SUPABASE_ANON_KEY`: that project's publishable/anon key (not a secret key).
+- `TURNSTILE_SECRET_KEY`: the secret for the website's Turnstile widget.
+- `TURNSTILE_EXPECTED_HOSTNAME`: the exact hostname Cloudflare Turnstile should return.
+
+Create a Turnstile widget for the actual website hostname and use its site key in the browser form. Deploy the function only after the database migration and secrets are configured. The function configuration in `supabase/config.toml` sets `verify_jwt = false` only for this endpoint; the handler still requires the configured origin and successful Turnstile verification.
+
+## Current limitations
+
+- The static GitHub Pages form is not wired to this endpoint yet.
+- No dedicated CED Group Supabase project has been provisioned, and this migration/function have not been deployed.
+- Persistent rate limiting and a private admin dashboard are not implemented yet. Turnstile and strict validation are abuse controls, but they are not a substitute for server-side rate limiting.
+- Do not claim inquiry submission is live until the project is provisioned, migration and function are deployed, and a real browser-to-database test passes.
 
 Never place a Supabase service-role or secret key in `index.html`, `script.js`, or any `NEXT_PUBLIC_*` variable.

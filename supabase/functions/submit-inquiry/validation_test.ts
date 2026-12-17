@@ -1,5 +1,10 @@
-import { assertEquals } from "jsr:@std/assert@1.0.14";
 import { normalizeOrigin, validEmail, validateInquiry } from "./validation.ts";
+
+function assertEquals(actual: unknown, expected: unknown): void {
+  if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+    throw new Error(`Expected ${JSON.stringify(expected)}, received ${JSON.stringify(actual)}`);
+  }
+}
 
 Deno.test("normalizeOrigin accepts HTTPS origins and strips paths", () => {
   assertEquals(normalizeOrigin("https://cedgroup.example/path"), "https://cedgroup.example");

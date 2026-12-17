@@ -1,0 +1,3 @@
+# Local-only Supabase browser configuration for the CED Group admin UI.
+# Contains public project URL and publishable/anon key; do not commit local config.
+admin/config.js

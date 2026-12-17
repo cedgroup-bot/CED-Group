@@ -18,7 +18,8 @@ as $$
       last_error_code = null,
       updated_at = now()
   where delivery.id = p_delivery_id
-    and delivery.status = 'queued'
+    and (delivery.status = 'queued'
+         or (delivery.status = 'sending' and delivery.updated_at < now() - interval '5 minutes'))
     and delivery.attempt_count < 5
   returning delivery.id, delivery.notification_id, delivery.recipient_ref,
             delivery.provider, delivery.attempt_count;

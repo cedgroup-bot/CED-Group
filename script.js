@@ -172,3 +172,58 @@ if(backTop)backTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:
    }
  });
 })();
+
+
+// Accessible portfolio category filters.
+(()=>{
+ const controls=[...document.querySelectorAll('.portfolio-filter')];
+ const cards=[...document.querySelectorAll('#portfolio-items article[data-category]')];
+ const count=document.getElementById('portfolio-count');
+ if(!controls.length||!cards.length)return;
+ controls.forEach(button=>button.addEventListener('click',()=>{
+   const filter=button.dataset.filter;
+   controls.forEach(item=>{
+     const active=item===button;
+     item.classList.toggle('active',active);
+     item.setAttribute('aria-pressed',String(active));
+   });
+   let visible=0;
+   cards.forEach(card=>{
+     const show=filter==='all'||card.dataset.category===filter;
+     card.hidden=!show;
+     if(show)visible++;
+   });
+   if(count)count.textContent=filter==='all'?'Showing all '+visible+' directions':'Showing '+visible+' '+filter+' direction'+(visible===1?'':'s');
+ }));
+})();
+
+// Allow visitors to save the locally generated project brief as a text file.
+(()=>{
+ const download=document.getElementById('download-brief');
+ const copy=document.getElementById('copy-brief');
+ const form=document.getElementById('project-brief');
+ if(!download||!form)return;
+ let prepared='';
+ const build=()=>{
+   const data=new FormData(form);
+   prepared=[
+     'CED GROUP — PROJECT BRIEF',
+     'Name: '+String(data.get('name')||'').trim(),
+     'Email: '+String(data.get('email')||'').trim(),
+     'Area: '+String(data.get('service')||'').trim(),
+     '',
+     'Goal / opportunity:',
+     String(data.get('goal')||'').trim()
+   ].join('\n');
+ };
+ form.addEventListener('submit',()=>{build();download.disabled=false;});
+ download.addEventListener('click',()=>{
+   if(!prepared)return;
+   const blob=new Blob([prepared],{type:'text/plain;charset=utf-8'});
+   const url=URL.createObjectURL(blob);
+   const link=document.createElement('a');
+   link.href=url;link.download='ced-group-project-brief.txt';
+   document.body.appendChild(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),1000);
+ });
+})();

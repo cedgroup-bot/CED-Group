@@ -1,0 +1,33 @@
+name: Inquiry function tests
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/submit-inquiry/**"
+      - ".github/workflows/inquiry-tests.yml"
+  push:
+    branches:
+      - main
+      - feat/ced-group-admin-foundation
+    paths:
+      - "supabase/functions/submit-inquiry/**"
+      - ".github/workflows/inquiry-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Validate inquiry input and origin rules
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Run inquiry validation tests
+        run: deno test --deny-net supabase/functions/submit-inquiry/validation_test.ts
+      - name: Type-check inquiry validation
+        run: deno check --no-remote supabase/functions/submit-inquiry/validation.ts

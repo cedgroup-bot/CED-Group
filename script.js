@@ -148,7 +148,7 @@ if(backTop)backTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:
      '',
      'Goal / opportunity:',
      String(data.get('goal')||'').trim()
-   ].join('\\n');
+   ].join('\n');
  };
  form.addEventListener('submit',event=>{
    event.preventDefault();

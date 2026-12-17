@@ -108,6 +108,7 @@ Deno.serve(async (req: Request) => {
       headers: {
         "authorization": `Bearer ${resendKey}`,
         "content-type": "application/json",
+        "Idempotency-Key": `cedgroup-admin-notification-${deliveryId}`,
       },
       body: JSON.stringify({ from: fromEmail, to: [adminEmail], subject, html }),
       signal: AbortSignal.timeout(8_000),

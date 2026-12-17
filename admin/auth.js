@@ -87,12 +87,13 @@ if (!validConfig(config)) {
     showMessage("You have been signed out.", false);
   });
 
-  supabase.auth.onAuthStateChange(async (_event, session) => {
+  supabase.auth.onAuthStateChange((_event, session) => {
     if (!session) {
       lockDashboard();
       return;
     }
-    await verifyAdministrator(session);
+    // Defer Auth API calls until after the auth-state callback releases its lock.
+    setTimeout(() => { void verifyAdministrator(session); }, 0);
   });
 
   const { data: { session } } = await supabase.auth.getSession();

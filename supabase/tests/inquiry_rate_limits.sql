@@ -13,6 +13,12 @@ begin
   if not has_function_privilege('service_role', 'public.consume_inquiry_rate_limit(text,integer,integer)', 'EXECUTE') then
     raise exception 'service_role must execute the rate-limit RPC';
   end if;
+  if has_function_privilege('anon', 'public.get_inquiry_abuse_metrics()', 'EXECUTE') then
+    raise exception 'anon must not execute the abuse metrics RPC';
+  end if;
+  if not has_function_privilege('service_role', 'public.get_inquiry_abuse_metrics()', 'EXECUTE') then
+    raise exception 'service_role must execute the abuse metrics RPC';
+  end if;
 end;
 $$;
 
@@ -42,7 +48,8 @@ begin
   if v_allowed or v_retry <= 0 then
     raise exception 'fourth request should be blocked with a positive retry delay';
   end if;
+  perform * from public.get_inquiry_abuse_metrics();
 end;
-$$;
+$;
 
 rollback;

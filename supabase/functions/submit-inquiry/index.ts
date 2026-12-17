@@ -13,12 +13,74 @@ async function notifyAdmins(client: any, event: {
   dedupeKey: string;
 }) {
   const { dedupeKey, ...notification } = event;
-  const { error } = await client.from("admin_notifications").upsert({
-    ...notification,
-    dedupe_key: dedupeKey,
-    details: notification.details ?? {},
-  }, { onConflict: "dedupe_key", ignoreDuplicates: true });
-  if (error) console.error("Admin notification write failed:", error.code ?? "unknown");
+  try {
+    const { error } = await client.from("admin_notifications").upsert({
+      ...notification,
+      dedupe_key: dedupeKey,
+      details: notification.details ?? {},
+    }, { onConflict: "dedupe_key", ignoreDuplicates: true });
+    if (error) {
+      console.error("Admin notification write failed:", error.code ?? "unknown");
+      return;
+    }
+
+    const { data: saved, error: lookupError } = await client
+      .from("admin_notifications")
+      .select("id")
+      .eq("dedupe_key", dedupeKey)
+      .maybeSingle();
+    if (lookupError || !saved?.id) return;
+
+    // Email is strictly opt-in through server-only secrets. Realtime inbox
+    // notifications continue to work when email delivery is not configured.
+    const resendKey = Deno.env.get("RESEND_API_KEY");
+    const adminEmail = Deno.env.get("ADMIN_NOTIFICATION_EMAIL");
+    const fromEmail = Deno.env.get("CED_GROUP_EMAIL_FROM");
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!resendKey || !adminEmail || !fromEmail || !supabaseUrl || !serviceRoleKey) return;
+
+    const { error: queueError } = await client
+      .from("admin_notification_email_deliveries")
+      .upsert({
+        notification_id: saved.id,
+        recipient_ref: "primary_admin",
+        provider: "resend",
+        status: "queued",
+      }, { onConflict: "notification_id,recipient_ref,provider", ignoreDuplicates: true });
+    if (queueError) {
+      console.error("Admin email queue write failed:", queueError.code ?? "unknown");
+      return;
+    }
+
+    const { data: delivery, error: deliveryError } = await client
+      .from("admin_notification_email_deliveries")
+      .select("id,status")
+      .eq("notification_id", saved.id)
+      .eq("recipient_ref", "primary_admin")
+      .eq("provider", "resend")
+      .maybeSingle();
+    if (deliveryError || !delivery?.id || delivery.status !== "queued") return;
+
+    try {
+      const response = await fetch(`${supabaseUrl}/functions/v1/deliver-admin-notification-email`, {
+        method: "POST",
+        headers: {
+          "authorization": `Bearer ${serviceRoleKey}`,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify({ delivery_id: delivery.id }),
+        signal: AbortSignal.timeout(9_000),
+      });
+      if (!response.ok) console.error("Admin email worker returned:", response.status);
+    } catch {
+      // The queued row remains durable and can be retried by an operator.
+      console.error("Admin email worker invocation failed.");
+    }
+  } catch {
+    // Notification delivery must never turn a successful inquiry into a failure.
+    console.error("Admin notification delivery encountered an unexpected error.");
+  }
 }
 
 function json(status: number, body: Record<string, unknown>, headers: HeadersInit = {}) {

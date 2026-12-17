@@ -37,6 +37,8 @@ if (nav && content && !document.getElementById("admin-notifications-nav")) {
     timeZone:"Asia/Manila", dateStyle:"medium", timeStyle:"short"
   }).format(new Date(value));
   let db;
+  let realtimeChannel;
+  let refreshPending = false;
 
   function activate() {
     document.querySelectorAll(".section-view").forEach(el => el.classList.toggle("active", el === view));
@@ -85,7 +87,26 @@ if (nav && content && !document.getElementById("admin-notifications-nav")) {
           <small>${esc(item.message)}</small><small>${esc(date(item.created_at))} · ${esc(item.kind.replaceAll("_"," "))}</small>
           ${item.read_at ? "" : '<button class="action notification-read" type="button" style="margin-top:8px">Mark as read</button>'}</div>
         </div>`).join("") : '<div class="empty">No notifications yet. New inquiry and security events will appear here.</div>';
-      feedback.textContent = "Secure inbox loaded. Event details contain no raw visitor IP addresses or email addresses.";
+      feedback.textContent = "Live updates enabled. Event details contain no raw visitor IP addresses or email addresses.";
+      if (!realtimeChannel) {
+        realtimeChannel = client.channel("ced-admin-notifications")
+          .on("postgres_changes", {
+            event: "INSERT", schema: "public", table: "admin_notifications",
+          }, () => {
+            if (refreshPending) return;
+            refreshPending = true;
+            window.setTimeout(() => {
+              refreshPending = false;
+              if (view.classList.contains("active")) void load();
+            }, 250);
+          })
+          .subscribe(status => {
+            if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+              feedback.textContent = "Live connection unavailable. Manual refresh remains available.";
+              realtimeChannel = null;
+            }
+          });
+      }
     } catch (error) {
       badge.hidden = true;
       count.textContent = "Unavailable";
@@ -115,6 +136,9 @@ if (nav && content && !document.getElementById("admin-notifications-nav")) {
     }
   });
 
-  // Keep the unread badge reasonably fresh while the admin dashboard is open.
-  window.setInterval(() => { if (!view.hidden && view.classList.contains("active")) void load(); }, 45000);
+  // Realtime delivers new rows immediately; this low-frequency refresh is a
+  // recovery path for missed events or temporary WebSocket disconnects.
+  window.setInterval(() => {
+    if (view.classList.contains("active") && document.visibilityState === "visible") void load();
+  }, 60000);
 }

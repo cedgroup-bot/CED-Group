@@ -195,3 +195,27 @@ if(backTop)backTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:
    feedback.textContent='Project brief downloaded. Nothing has been sent to CED Group.';
  });
 })(); 
+
+
+// Accessible portfolio category filters.
+(()=>{
+ const controls=[...document.querySelectorAll('.portfolio-filter')];
+ const cards=[...document.querySelectorAll('#portfolio-items article[data-category]')];
+ const count=document.getElementById('portfolio-count');
+ if(!controls.length||!cards.length)return;
+ controls.forEach(button=>button.addEventListener('click',()=>{
+   const filter=button.dataset.filter;
+   controls.forEach(item=>{
+     const active=item===button;
+     item.classList.toggle('active',active);
+     item.setAttribute('aria-pressed',String(active));
+   });
+   let visible=0;
+   cards.forEach(card=>{
+     const show=filter==='all'||card.dataset.category===filter;
+     card.hidden=!show;
+     if(show)visible++;
+   });
+   if(count)count.textContent=filter==='all'?'Showing all '+visible+' directions':'Showing '+visible+' '+filter+' direction'+(visible===1?'':'s');
+ }));
+})();

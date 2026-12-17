@@ -99,3 +99,14 @@ html{scroll-padding-top:90px}
 .brief-copy{align-self:flex-start;background:transparent;border:0;border-bottom:1px solid var(--gold);padding:7px 0;color:#28343b;font-size:10px;font-weight:700;cursor:pointer}
 .brief-copy:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:800px){.ventures-heading,.showcase-heading{display:block}.venture-grid{grid-template-columns:1fr}.venture-card{min-height:250px}.brief-layout{grid-template-columns:1fr;gap:30px}.showcase-list>article{grid-template-columns:35px 1fr}.showcase-list>article>b{grid-column:2}.brief-form{padding:22px}}
+
+
+/* Portfolio filters and project brief export */
+.portfolio-controls{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 22px}
+.portfolio-filter{background:transparent;border:1px solid rgba(255,255,255,.25);color:#c2cbd0;padding:10px 15px;font:600 9px "DM Sans",sans-serif;letter-spacing:.08em;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.portfolio-filter:hover,.portfolio-filter.active{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.portfolio-filter:focus-visible,.brief-copy:focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px}
+.showcase-list>article[hidden]{display:none}
+.portfolio-count{font-size:9px;color:#9da8ad;margin-top:15px}
+.brief-actions{display:flex;gap:22px;flex-wrap:wrap}
+@media(max-width:600px){.portfolio-controls{gap:7px}.portfolio-filter{padding:9px 11px;font-size:8px}}

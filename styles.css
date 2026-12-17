@@ -25,3 +25,29 @@ html{scroll-padding-top:90px}
 .menu-toggle[aria-expanded=true] span:last-child{transform:translateY(-3px) rotate(-45deg)}
 .contact-main small{color:#aab5b9}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* CED Group live experience */
+:root{--gold-bright:#dfc18a}
+::selection{background:var(--gold);color:var(--ink)}
+.live-status{display:flex;align-items:center;gap:10px;color:#c4cbd0;font-size:9px;letter-spacing:.16em;font-weight:700}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#8cc6a5;box-shadow:0 0 0 5px rgba(140,198,165,.12);animation:pulse-live 2s infinite}
+.live-status time{margin-left:8px;padding-left:14px;border-left:1px solid var(--line);font-variant-numeric:tabular-nums;color:var(--gold)}
+@keyframes pulse-live{50%{box-shadow:0 0 0 9px rgba(140,198,165,0)}}
+.ticker{overflow:hidden;background:#d9c49e;color:#17232d;padding:17px 0}
+.ticker-track{display:flex;align-items:center;justify-content:space-around;gap:42px;min-width:max-content;animation:ticker-run 34s linear infinite;font:700 9px Manrope,sans-serif;letter-spacing:.2em}
+.ticker-track i{font-style:normal;font-size:15px}
+@keyframes ticker-run{to{transform:translateX(-25%)}}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.is-visible{opacity:1;transform:none}
+.focus-card{overflow:hidden}
+.focus-card:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:var(--gold);transform:scaleY(0);transform-origin:bottom;transition:transform .35s}
+.focus-card:hover:before{transform:scaleY(1)}
+.orbit{animation:orbit-breathe 8s ease-in-out infinite}
+@keyframes orbit-breathe{50%{transform:rotate(8deg) scale(1.025)}}
+.scroll-progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--gold);z-index:30}
+.back-top{position:fixed;right:22px;bottom:22px;width:42px;height:42px;border:1px solid rgba(198,166,107,.55);background:#101820;color:var(--gold);font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s;z-index:9}
+.back-top.visible{opacity:1;pointer-events:auto;transform:none}
+.button:focus-visible,a:focus-visible,button:focus-visible{outline:2px solid var(--gold-bright);outline-offset:4px}
+@media(hover:hover){.hero-content .button:hover{background:var(--gold-bright)}.text-link:hover,.underlined-link:hover{color:#a18451}}
+@media(prefers-reduced-motion:reduce){.ticker-track,.live-dot,.orbit{animation:none}.reveal{opacity:1;transform:none}}
+@media(max-width:600px){.live-status{font-size:8px}.ticker{padding:14px 0}.ticker-track{gap:25px;font-size:8px}.back-top{right:14px;bottom:14px}}

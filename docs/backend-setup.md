@@ -46,7 +46,7 @@ The static site loads `public-cms.js` as a read-only browser client. The site lo
 
 ## Current limitations
 
-- The static GitHub Pages form is not wired to this endpoint yet.
+- Automated validation tests cover origin normalization, email shape, required fields, field limits, and Turnstile-token presence. They do not replace a deployed browser-to-database integration test.
 - No dedicated CED Group Supabase project has been provisioned, and this migration/function have not been deployed.
 - Persistent rate limiting and a private admin dashboard are not implemented yet. Turnstile and strict validation are abuse controls, but they are not a substitute for server-side rate limiting.
 - Do not claim inquiry submission is live until the project is provisioned, migration and function are deployed, and a real browser-to-database test passes.

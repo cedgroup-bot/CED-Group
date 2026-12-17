@@ -26,6 +26,10 @@ Apply `supabase/migrations/20261217000000_ced_group_inquiries.sql` to the dedica
 
 Assign the admin role only through a trusted project-owner/admin process. Never let public signup or a profile form set this value. Existing sessions may need to refresh their JWT after the role is changed.
 
+## Automated tests
+
+Run the isolated validation suite locally with `deno test --deny-net supabase/functions/submit-inquiry/validation_test.ts`. GitHub Actions runs the same tests on changes to the inquiry function and type-checks the validation module. These tests do not call Cloudflare, Supabase, or a live database.
+
 ## Edge Function setup
 
 The function is `supabase/functions/submit-inquiry/index.ts`. Its platform JWT check is intentionally disabled because website visitors are not signed in; the handler enforces an exact configured origin and validates a Cloudflare Turnstile token before inserting through the anon key. The function fails closed if required configuration is missing.

@@ -35,8 +35,10 @@ The service-role key, Resend key, recipient and sender must never be placed in
   response bodies, visitor IPs, inquiry emails and inquiry message content are
   not copied into the delivery ledger or email body.
 - Email failure does not reject or roll back a successfully submitted inquiry.
-- A worker invocation can be retried safely: only rows in `queued` state can
-  be claimed, and a unique constraint prevents duplicate queue rows.
+- A worker invocation can be retried safely: an atomic database claim prevents
+  concurrent sends, stale claims can be recovered after five minutes, and a
+  stable Resend idempotency key protects retries after an ambiguous timeout.
+  A unique constraint prevents duplicate queue rows.
 
 ## Manual retry
 

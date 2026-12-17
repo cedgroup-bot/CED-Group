@@ -5,6 +5,9 @@ on:
     paths:
       - "supabase/functions/submit-inquiry/**"
       - "supabase/functions/deliver-admin-notification-email/**"
+      - "supabase/functions/deliver-admin-notification-email/**"
+      - "supabase/migrations/20261217050000_ced_group_email_delivery_claim.sql"
+      - "supabase/config.toml"
       - "supabase/functions/admin-abuse-metrics/**"
       - "admin/notifications.js"
       - "admin/index.html"

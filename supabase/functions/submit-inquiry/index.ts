@@ -4,7 +4,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.95.0";
 const encoder = new TextEncoder();
 const MAX_BODY_BYTES = 8_192;
 
-async function notifyAdmins(client: ReturnType<typeof createClient>, event: {
+async function notifyAdmins(client: any, event: {
   kind: "new_inquiry" | "blocked_submission" | "suspicious_activity";
   severity: "info" | "warning" | "critical";
   title: string;

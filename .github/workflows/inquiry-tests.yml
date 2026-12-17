@@ -8,6 +8,7 @@ on:
       - "admin/notifications.js"
       - "admin/index.html"
       - "supabase/migrations/20261217030000_ced_group_admin_notifications.sql"
+      - "supabase/migrations/20261217040000_ced_group_notification_delivery.sql"
       - "supabase/migrations/20261217020000_ced_group_inquiry_rate_limits.sql"
       - ".github/workflows/inquiry-tests.yml"
   push:

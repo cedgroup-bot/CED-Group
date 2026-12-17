@@ -85,7 +85,7 @@
 <button class="active" data-view="overview"><span class="ico">⌂</span>Overview</button>
 <button data-view="content"><span class="ico">▤</span>Website content</button>
 <button data-view="projects"><span class="ico">◇</span>Projects</button>
-<button data-view="messages"><span class="ico">✉</span>Enquiries</button>
+<button data-view="messages"><span class="ico">✉</span>Enquiries</button>\n<button data-view="activity"><span class="ico">◷</span>Activity log</button>
 </nav>
 <div class="nav-label">SYSTEM</div>
 <nav class="nav"><button data-view="settings"><span class="ico">⚙</span>Settings</button></nav>
@@ -126,6 +126,7 @@
 </div>
 </div>
 </section>
+<section class="section-view" id="view-activity"><div class="page-head"><div><div class="eyebrow">SECURITY & GOVERNANCE</div><h1>Admin activity</h1><div class="sub">Read-only history of content and project changes.</div></div><button class="action" id="audit-refresh" type="button">↻ Refresh</button></div><article class="card"><div class="card-head"><h2>Audit trail</h2><span id="audit-count">Loading…</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>TIME (PHT)</th><th>ADMIN USER</th><th>ACTION</th><th>RESOURCE</th><th>RECORD ID</th></tr></thead><tbody id="audit-rows"><tr><td colspan="5" class="empty">Checking secure connection…</td></tr></tbody></table></div><div id="audit-feedback" class="sub" role="status" aria-live="polite"></div></article></section>
 <section class="section-view" id="view-settings"><div class="page-head"><div><div class="eyebrow">CONFIGURATION</div><h1>Workspace settings</h1><div class="sub">Configuration areas reserved for the secured production phase.</div></div></div><div class="settings-list"><div class="setting"><div><b>Administrator access</b><small>Authentication provider and verified admin roles.</small></div><span class="pill gold">Not configured</span></div><div class="setting"><div><b>Audit history</b><small>Immutable record of administrative actions.</small></div><span class="pill gold">Not configured</span></div><div class="setting"><div><b>Data services</b><small>Dedicated database and server-side API.</small></div><span class="pill gold">Not configured</span></div><div class="setting"><div><b>Notifications</b><small>Email and operational alerts.</small></div><span class="pill gold">Not configured</span></div></div></section>
 </div>
 </main>
@@ -141,6 +142,6 @@ function tick(){document.getElementById('clock').textContent=new Intl.DateTimeFo
 tick();setInterval(tick,30000);
 </script>
 <script type="module" src="./auth.js"></script>
-<script type="module" src="./enquiries.js"></script>\n<script type="module" src="./cms.js"></script>
+<script type="module" src="./enquiries.js"></script>\n<script type="module" src="./cms.js"></script>\n<script type="module" src="./audit.js"></script>
 </body>
 </html>

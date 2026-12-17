@@ -1,0 +1,39 @@
+export type ValidInquiry = {
+  name: string;
+  email: string;
+  service: string;
+  goal: string;
+  turnstileToken: string;
+};
+
+export function normalizeOrigin(value: string | null): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (url.username || url.password) return null;
+    if (url.protocol !== "https:" && !(url.protocol === "http:" && url.hostname === "localhost")) return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+export function validEmail(value: string): boolean {
+  return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+export function validateInquiry(body: Record<string, unknown>): ValidInquiry | null {
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  const email = typeof body.email === "string" ? body.email.trim() : "";
+  const service = typeof body.service === "string" ? body.service.trim() : "";
+  const goal = typeof body.goal === "string" ? body.goal.trim() : "";
+  const turnstileToken = typeof body.turnstileToken === "string" ? body.turnstileToken : "";
+
+  if (name.length < 2 || name.length > 120 ||
+      !validEmail(email) ||
+      service.length < 2 || service.length > 120 ||
+      goal.length < 10 || goal.length > 5_000 ||
+      turnstileToken.length < 10 || turnstileToken.length > 2_048) return null;
+
+  return { name, email, service, goal, turnstileToken };
+}

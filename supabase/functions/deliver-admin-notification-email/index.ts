@@ -66,21 +66,13 @@ Deno.serve(async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
 
-  // Atomic claim prevents two invocations from sending the same queued email.
-  const { data: claimed, error: claimError } = await db
-    .from("admin_notification_email_deliveries")
-    .update({
-      status: "sending",
-      attempt_count: 1, // overwritten below using the previously selected count
-      last_error_code: null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", deliveryId)
-    .eq("status", "queued")
-    .select("id,notification_id,attempt_count")
-    .maybeSingle();
-
+  // The database RPC atomically claims a queued row and increments attempts.
+  const { data: claimRows, error: claimError } = await db.rpc(
+    "claim_admin_notification_email_delivery",
+    { p_delivery_id: deliveryId },
+  );
   if (claimError) return json(500, { error: "Could not claim email delivery." });
+  const claimed = Array.isArray(claimRows) ? claimRows[0] : null;
   if (!claimed) return json(200, { ok: true, status: "already_processed" });
 
   // Load the trusted notification content only after the delivery has been claimed.

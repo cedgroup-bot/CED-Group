@@ -5,8 +5,7 @@ alter table public.admin_notifications
   add column if not exists dedupe_key text;
 
 create unique index if not exists admin_notifications_dedupe_key_uidx
-  on public.admin_notifications (dedupe_key)
-  where dedupe_key is not null;
+  on public.admin_notifications (dedupe_key);
 
 -- A durable ledger for a future configured email provider worker.
 -- No email is sent until a provider and recipient are explicitly configured.

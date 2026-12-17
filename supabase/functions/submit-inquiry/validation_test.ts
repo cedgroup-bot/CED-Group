@@ -56,3 +56,26 @@ Deno.test("validateInquiry rejects missing, malformed, and oversized fields", ()
     goal: "I need a website.", turnstileToken: "x".repeat(2_049),
   }), null);
 });
+
+
+Deno.test("validTurnstileResult requires success, exact hostname and action", () => {
+  const now = Date.parse("2026-12-17T00:00:00.000Z");
+  const valid = {
+    success: true,
+    hostname: "cedgroup.example",
+    action: "ced_group_inquiry",
+    challenge_ts: "2026-12-17T00:00:00.000Z",
+  };
+  assertEquals(validTurnstileResult(valid, "cedgroup.example", now), true);
+  assertEquals(validTurnstileResult({ ...valid, hostname: "attacker.example" }, "cedgroup.example", now), false);
+  assertEquals(validTurnstileResult({ ...valid, action: "other_action" }, "cedgroup.example", now), false);
+  assertEquals(validTurnstileResult({ ...valid, success: false }, "cedgroup.example", now), false);
+});
+
+Deno.test("validTurnstileResult rejects stale, future and invalid challenge timestamps", () => {
+  const now = Date.parse("2026-12-17T00:10:00.000Z");
+  const base = { success: true, hostname: "cedgroup.example", action: "ced_group_inquiry" };
+  assertEquals(validTurnstileResult({ ...base, challenge_ts: "2026-12-17T00:04:59.000Z" }, "cedgroup.example", now), false);
+  assertEquals(validTurnstileResult({ ...base, challenge_ts: "2026-12-17T00:10:30.000Z" }, "cedgroup.example", now), true);
+  assertEquals(validTurnstileResult({ ...base, challenge_ts: "not-a-date" }, "cedgroup.example", now), false);
+});

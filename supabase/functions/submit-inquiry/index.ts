@@ -1,4 +1,4 @@
-import { normalizeOrigin, validTurnstileResult, validateInquiry } from "./validation.ts";
+import { hashRateLimitKey, normalizeOrigin, validTurnstileResult, validateInquiry } from "./validation.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
 
 const encoder = new TextEncoder();
@@ -80,8 +80,10 @@ Deno.serve(async (req: Request) => {
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
   const expectedHostname = Deno.env.get("TURNSTILE_EXPECTED_HOSTNAME");
+  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const rateLimitSecret = Deno.env.get("INQUIRY_RATE_LIMIT_HMAC_SECRET");
 
-  if (!supabaseUrl || !anonKey || !turnstileSecret || !expectedHostname) {
+  if (!supabaseUrl || !anonKey || !turnstileSecret || !expectedHostname || !serviceRoleKey || !rateLimitSecret) {
     console.error("Inquiry endpoint configuration is incomplete.");
     return json(503, { error: "Inquiry service is not configured yet." }, corsHeaders);
   }
@@ -109,8 +111,30 @@ Deno.serve(async (req: Request) => {
     return json(400, { error: "Security verification failed. Please try again." }, corsHeaders);
   }
 
-  // Use only the public/anon key. The database RLS policy permits inserts
-  // for the four visitor fields and denies public reads and modifications.
+  // The server-only service-role client may call only the restricted rate-limit RPC.
+  // Inquiry rows are still inserted with the anon key and table RLS.
+  const rateLimitClient = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  const emailDigest = await hashRateLimitKey(email, rateLimitSecret);
+  const { data: rateLimitRows, error: rateLimitError } = await rateLimitClient.rpc("consume_inquiry_rate_limit", {
+    p_email_digest: emailDigest,
+    p_limit: 3,
+    p_window_seconds: 900,
+  });
+  const rateLimit = Array.isArray(rateLimitRows) ? rateLimitRows[0] : null;
+  if (rateLimitError || !rateLimit || typeof rateLimit.allowed !== "boolean") {
+    console.error("Inquiry rate-limit check failed:", rateLimitError?.code ?? "invalid response");
+    return json(503, { error: "Inquiry service is temporarily unavailable. Please try again later." }, corsHeaders);
+  }
+  if (!rateLimit.allowed) {
+    const retryAfter = Math.max(1, Math.min(900, Number(rateLimit.retry_after_seconds) || 900));
+    return json(429, { error: "Too many inquiries from this email address. Please try again later." }, {
+      ...corsHeaders,
+      "retry-after": String(retryAfter),
+    });
+  }
+
   const supabase = createClient(supabaseUrl, anonKey, {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });

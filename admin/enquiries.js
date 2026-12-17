@@ -132,8 +132,9 @@ async function boot() {
       await requireAdmin();
       const status = document.getElementById("detail-status").value;
       const admin_notes = document.getElementById("detail-notes").value.trim().slice(0, 5000);
-      const { error } = await client.from("inquiries").update({ status, admin_notes }).eq("id", selected);
+      const { data, error } = await client.from("inquiries").update({ status, admin_notes }).eq("id", selected).select("id").maybeSingle();
       if (error) throw error;
+      if (!data) throw new Error("No enquiry was updated. Refresh the inbox and verify administrator permissions.");
       const item = records.find(x => x.id === selected);
       if (item) { item.status = status; item.admin_notes = admin_notes; }
       renderRows();

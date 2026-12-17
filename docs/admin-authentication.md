@@ -58,9 +58,13 @@ Never paste a service-role key into this repository or browser. Use only the pro
 - Only authenticated users with trusted `app_metadata.role = "admin"` may read or update admin records.
 - Keep column-level grants narrow and test anonymous, ordinary-user, and administrator access separately.
 
+## Enquiries inbox
+
+The admin page includes an enquiries inbox module that reads the latest 200 records from `public.inquiries`, filters/searches them, and allows an authorized admin to update only workflow status and private admin notes. It re-verifies the signed-in user and relies on database RLS for every query and update. It does not delete records. The public website contact form is not connected to this inbox yet, and the migration has not been applied to a project.
+
 ## Current status
 
-- Admin sign-in code: committed on the feature branch.
+- Admin sign-in gate and enquiries inbox UI/code: committed on the feature branch.
 - Supabase project: not provisioned or connected.
 - Local `admin/config.js`: not created.
 - Admin user and trusted role: not created.

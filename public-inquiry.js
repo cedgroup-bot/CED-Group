@@ -18,6 +18,7 @@
    try{
      widgetId=window.turnstile.render('#turnstile-widget',{
        sitekey:config.TURNSTILE_SITE_KEY,
+       action:'ced_group_inquiry',
        callback:value=>{token=value;setStatus('Security check complete. Your inquiry is ready to send.');},
        'expired-callback':()=>{resetToken();setStatus('Security check expired. Please complete it again.',true);},
        'error-callback':()=>{resetToken();setStatus('Security verification could not load. Refresh the check and try again.',true);}

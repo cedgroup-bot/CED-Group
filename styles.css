@@ -51,3 +51,25 @@ html{scroll-padding-top:90px}
 @media(hover:hover){.hero-content .button:hover{background:var(--gold-bright)}.text-link:hover,.underlined-link:hover{color:#a18451}}
 @media(prefers-reduced-motion:reduce){.ticker-track,.live-dot,.orbit{animation:none}.reveal{opacity:1;transform:none}}
 @media(max-width:600px){.live-status{font-size:8px}.ticker{padding:14px 0}.ticker-track{gap:25px;font-size:8px}.back-top{right:14px;bottom:14px}}
+
+/* CED AI Workspace */
+.ai-hub{background:#131f29;color:#f7f5ef;padding-top:100px;padding-bottom:100px}
+.ai-heading{display:flex;justify-content:space-between;align-items:end;gap:40px;margin:28px 0 38px}
+.ai-heading h2{font-size:clamp(46px,5.5vw,72px);line-height:1.02;margin:20px 0 0}
+.ai-intro{max-width:370px;color:#aeb9bf;font-size:13px;line-height:1.9}
+.ai-status-row{display:flex;flex-wrap:wrap;gap:24px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:15px 0;margin-bottom:24px;font-size:8px;letter-spacing:.14em;color:#aeb9bf}
+.ai-status-row>span:first-child{color:#a8d5b5}.status-pulse{display:inline-block;width:6px;height:6px;background:#8cc6a5;border-radius:50%;margin-right:8px;box-shadow:0 0 0 4px #8cc6a51c}
+.model-status{color:#e3c58e!important}
+.ai-workspace{display:grid;grid-template-columns:210px 1fr;min-height:570px;background:#f4f2ed;color:#17232d;border:1px solid #ffffff20;box-shadow:0 25px 70px #0003}
+.ai-sidebar{background:#e9e6df;padding:24px 15px;display:flex;flex-direction:column;gap:7px}
+.tool-label,.tool-eyebrow{font-size:8px;letter-spacing:.16em;font-weight:700;color:#8a795d}
+.tool-label{padding:0 10px 12px}
+.tool-tab{border:0;background:transparent;text-align:left;padding:13px 11px;color:#586168;font:600 11px "DM Sans";cursor:pointer;display:flex;gap:12px;align-items:center}
+.tool-tab span{color:inherit}.tool-tab.active{background:#17232d;color:#dfc18a}
+.sidebar-note{margin-top:auto;padding:17px 10px 5px;border-top:1px solid #17232d24}.sidebar-note b{font:700 11px Manrope}.sidebar-note p{font-size:9px;line-height:1.7;color:#737b7e}
+.tool-panel{padding:32px 4%;min-width:0}.tool-view{display:none}.tool-view.active{display:block}.tool-title{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:28px}.tool-title h3{font:600 28px Manrope;letter-spacing:-.05em;margin:7px 0}.tool-title p{font-size:11px;color:#737b7e;margin:0}.tool-chip{border:1px solid #c7b58f;padding:7px 9px;font-size:8px;letter-spacing:.1em;color:#806c48;white-space:nowrap}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.tool-panel label{display:block;font-size:9px;letter-spacing:.08em;font-weight:700;color:#697176}.tool-panel input,.tool-panel textarea,.tool-panel select{display:block;width:100%;margin-top:8px;border:1px solid #d7d5cf;background:#fff;padding:12px 13px;color:#17232d;font:400 12px "DM Sans";border-radius:0;outline:none}.tool-panel textarea{resize:vertical;line-height:1.65}.tool-panel input:focus,.tool-panel textarea:focus,.tool-panel select:focus{border-color:#ad8e59;box-shadow:0 0 0 2px #c6a66b25}.full-field{margin-top:17px}.tool-actions{display:flex;flex-wrap:wrap;gap:9px;margin:17px 0}.tool-primary,.tool-secondary{border:1px solid #17232d;background:#17232d;color:#f4f2ed;padding:12px 15px;font:700 9px "DM Sans";letter-spacing:.06em;cursor:pointer}.tool-secondary{background:transparent;color:#26333b;border-color:#c8c7c1}.tool-primary:hover{background:#344754}.tool-secondary:hover{border-color:#a18451;color:#8a6d3c}.output-label{margin-top:24px}.tool-feedback{font-size:10px;color:#637c69;margin-left:10px}.text-stats{display:flex;gap:24px;padding:13px 0;border-bottom:1px solid #d7d5cf;color:#7b8387;font-size:10px}.text-stats b{font-size:15px;color:#17232d;margin-right:4px;font-variant-numeric:tabular-nums}
+.ai-disclaimer{font-size:9px;line-height:1.8;color:#9da8ad;margin-top:18px;max-width:900px}
+@media(max-width:800px){.ai-heading{display:block}.ai-intro{margin-top:22px}.ai-workspace{grid-template-columns:1fr}.ai-sidebar{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.tool-label,.sidebar-note{grid-column:1/-1}.sidebar-note{margin-top:12px}.tool-panel{padding:26px 5%}}
+@media(max-width:520px){.field-grid{grid-template-columns:1fr}.tool-title{display:block}.tool-chip{display:inline-block;margin-top:13px}.ai-status-row{gap:12px;font-size:7px}.tool-actions>*{flex:1 1 auto}.text-stats{justify-content:space-between;gap:8px}}
+@media(prefers-reduced-motion:reduce){.status-pulse{box-shadow:none}}

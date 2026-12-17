@@ -4,6 +4,20 @@ import { createClient } from "npm:@supabase/supabase-js@2.95.0";
 const encoder = new TextEncoder();
 const MAX_BODY_BYTES = 8_192;
 
+async function notifyAdmins(client: ReturnType<typeof createClient>, event: {
+  kind: "new_inquiry" | "blocked_submission" | "suspicious_activity";
+  severity: "info" | "warning" | "critical";
+  title: string;
+  message: string;
+  details?: Record<string, unknown>;
+}) {
+  const { error } = await client.from("admin_notifications").insert({
+    ...event,
+    details: event.details ?? {},
+  });
+  if (error) console.error("Admin notification write failed:", error.code ?? "unknown");
+}
+
 function json(status: number, body: Record<string, unknown>, headers: HeadersInit = {}) {
   return new Response(JSON.stringify(body), {
     status,
@@ -88,6 +102,10 @@ Deno.serve(async (req: Request) => {
     return json(503, { error: "Inquiry service is not configured yet." }, corsHeaders);
   }
 
+  const adminEventClient = createClient(supabaseUrl, serviceRoleKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+
   const formData = new FormData();
   formData.set("secret", turnstileSecret);
   formData.set("response", turnstileToken);
@@ -108,16 +126,19 @@ Deno.serve(async (req: Request) => {
   }
 
   if (!validTurnstileResult(verification, expectedHostname)) {
+    await notifyAdmins(adminEventClient, {
+      kind: "suspicious_activity", severity: "warning",
+      title: "Security verification rejected",
+      message: "A project inquiry was blocked because its Turnstile verification was invalid.",
+      details: { reason: "turnstile_rejected" },
+    });
     return json(400, { error: "Security verification failed. Please try again." }, corsHeaders);
   }
 
   // The server-only service-role client may call only the restricted rate-limit RPC.
   // Inquiry rows are still inserted with the anon key and table RLS.
-  const rateLimitClient = createClient(supabaseUrl, serviceRoleKey, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  });
   const emailDigest = await hashRateLimitKey(email, rateLimitSecret);
-  const { data: rateLimitRows, error: rateLimitError } = await rateLimitClient.rpc("consume_inquiry_rate_limit", {
+  const { data: rateLimitRows, error: rateLimitError } = await adminEventClient.rpc("consume_inquiry_rate_limit", {
     p_email_digest: emailDigest,
     p_limit: 3,
     p_window_seconds: 900,
@@ -129,6 +150,12 @@ Deno.serve(async (req: Request) => {
   }
   if (!rateLimit.allowed) {
     const retryAfter = Math.max(1, Math.min(900, Number(rateLimit.retry_after_seconds) || 900));
+    await notifyAdmins(adminEventClient, {
+      kind: "blocked_submission", severity: "warning",
+      title: "Inquiry rate limit blocked a submission",
+      message: "A verified inquiry was blocked after exceeding the per-email submission limit.",
+      details: { reason: "rate_limit", retry_after_seconds: retryAfter },
+    });
     return json(429, { error: "Too many inquiries from this email address. Please try again later." }, {
       ...corsHeaders,
       "retry-after": String(retryAfter),
@@ -150,6 +177,13 @@ Deno.serve(async (req: Request) => {
     console.error("Inquiry insert failed:", error.code ?? "unknown");
     return json(500, { error: "We could not submit your inquiry. Please try again later." }, corsHeaders);
   }
+
+  await notifyAdmins(adminEventClient, {
+    kind: "new_inquiry", severity: "info",
+    title: "New website inquiry received",
+    message: "A new verified inquiry is available in the administrator enquiries inbox.",
+    details: { service },
+  });
 
   return json(201, { ok: true, message: "Your inquiry has been received." }, corsHeaders);
 });

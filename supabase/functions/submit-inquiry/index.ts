@@ -10,11 +10,13 @@ async function notifyAdmins(client: any, event: {
   title: string;
   message: string;
   details?: Record<string, unknown>;
+  dedupeKey: string;
 }) {
-  const { error } = await client.from("admin_notifications").insert({
+  const { error } = await client.from("admin_notifications").upsert({
     ...event,
+    dedupe_key: event.dedupeKey,
     details: event.details ?? {},
-  });
+  }, { onConflict: "dedupe_key", ignoreDuplicates: true });
   if (error) console.error("Admin notification write failed:", error.code ?? "unknown");
 }
 
@@ -131,6 +133,7 @@ Deno.serve(async (req: Request) => {
       title: "Security verification rejected",
       message: "A project inquiry was blocked because its Turnstile verification was invalid.",
       details: { reason: "turnstile_rejected" },
+      dedupeKey: `turnstile:${await hashRateLimitKey(turnstileToken, rateLimitSecret)}`,
     });
     return json(400, { error: "Security verification failed. Please try again." }, corsHeaders);
   }
@@ -155,6 +158,7 @@ Deno.serve(async (req: Request) => {
       title: "Inquiry rate limit blocked a submission",
       message: "A verified inquiry was blocked after exceeding the per-email submission limit.",
       details: { reason: "rate_limit", retry_after_seconds: retryAfter },
+      dedupeKey: `rate-limit:${emailDigest}:${Math.floor(Date.now() / 900_000)}`,
     });
     return json(429, { error: "Too many inquiries from this email address. Please try again later." }, {
       ...corsHeaders,
@@ -183,6 +187,7 @@ Deno.serve(async (req: Request) => {
     title: "New website inquiry received",
     message: "A new verified inquiry is available in the administrator enquiries inbox.",
     details: { service },
+    dedupeKey: `inquiry:${await hashRateLimitKey(`${emailDigest}:${service}:${goal}:${Math.floor(Date.now() / 60_000)}`, rateLimitSecret)}`,
   });
 
   return json(201, { ok: true, message: "Your inquiry has been received." }, corsHeaders);

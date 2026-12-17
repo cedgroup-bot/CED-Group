@@ -83,7 +83,7 @@ Deno.serve(async (req: Request) => {
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   const rateLimitSecret = Deno.env.get("INQUIRY_RATE_LIMIT_HMAC_SECRET");
 
-  if (!supabaseUrl || !anonKey || !turnstileSecret || !expectedHostname || !serviceRoleKey || !rateLimitSecret || rateLimitSecret.length < 32) {
+  if (!supabaseUrl || !anonKey || !turnstileSecret || !expectedHostname || !serviceRoleKey || !rateLimitSecret || new TextEncoder().encode(rateLimitSecret).byteLength < 32) {
     console.error("Inquiry endpoint configuration is incomplete.");
     return json(503, { error: "Inquiry service is not configured yet." }, corsHeaders);
   }

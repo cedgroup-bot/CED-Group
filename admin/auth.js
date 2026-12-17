@@ -1,5 +1,4 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./config.js";
 
 const gate = document.getElementById("auth-gate");
 const form = document.getElementById("admin-login-form");
@@ -21,18 +20,24 @@ function unlockDashboard(user) {
   const identity = document.getElementById("admin-identity");
   if (identity) identity.textContent = user.email || "Administrator";
 }
-function configured() {
-  return /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(SUPABASE_URL) &&
-    typeof SUPABASE_ANON_KEY === "string" &&
-    SUPABASE_ANON_KEY.length > 20;
+function validConfig(config) {
+  return /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(config?.SUPABASE_URL || "") &&
+    typeof config?.SUPABASE_ANON_KEY === "string" &&
+    config.SUPABASE_ANON_KEY.length > 20;
 }
 
 lockDashboard();
-if (!configured()) {
+let config;
+try {
+  config = await import("./config.js");
+} catch (_error) {
+  // A missing local config is expected until a dedicated project is created.
+}
+if (!validConfig(config)) {
   form.querySelectorAll("input,button").forEach(el => el.disabled = true);
-  showMessage("Admin authentication is not configured. The dashboard remains locked. Configure a dedicated CED Group Supabase project first.");
+  showMessage("Admin authentication is not configured. The dashboard remains locked. Create a dedicated CED Group Supabase project and configure admin/config.js.");
 } else {
-  const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  const supabase = createClient(config.SUPABASE_URL, config.SUPABASE_ANON_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
 
@@ -56,8 +61,9 @@ if (!configured()) {
     const button = form.querySelector("button[type=submit]");
     button.disabled = true;
     showMessage("Signing in…", false);
-    const email = new FormData(form).get("email").toString().trim();
-    const password = new FormData(form).get("password").toString();
+    const values = new FormData(form);
+    const email = values.get("email").toString().trim();
+    const password = values.get("password").toString();
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
       showMessage("Sign-in failed. Check your credentials and try again.");

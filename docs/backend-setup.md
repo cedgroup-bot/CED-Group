@@ -16,7 +16,7 @@ Do not apply this migration or deploy this function to Omni, PeopleHub, Bluebook
 
 ## Database setup
 
-Apply `supabase/migrations/20261217000000_ced_group_inquiries.sql` to the dedicated CED Group project. Verify:
+Apply all three migrations in timestamp order to the dedicated CED Group project: `20261217000000_ced_group_inquiries.sql`, `20261217010000_ced_group_content_projects_audit.sql`, and `20261217020000_ced_group_inquiry_rate_limits.sql`. Verify:
 
 1. `public.inquiries` exists and RLS is enabled.
 2. `anon` can insert the four allowed visitor columns.

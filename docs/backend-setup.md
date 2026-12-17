@@ -52,13 +52,13 @@ The static site loads `public-cms.js` as a read-only browser client. The site lo
 
 ## Rate limiting and abuse monitoring
 
-A private table stores HMAC-SHA256 email digests and aggregate counters, never raw email addresses; inactive digest rows are purged after 30 days. The server-only RPC permits three successfully Turnstile-verified submissions per normalized email address per 15-minute window. A blocked request receives HTTP 429 and a `Retry-After` header. Browser roles cannot access the private table or execute the RPC; only the service-role backend can call it. Inquiry rows are still inserted using the anon key under table RLS. This is per-email throttling, not per-IP throttling: someone using many distinct email addresses can distribute requests across limits.
+A private table stores HMAC-SHA256 email digests and aggregate counters, never raw email addresses; inactive digest rows are purged after 30 days. The server-only RPC permits three successfully Turnstile-verified submissions per normalized email address per 15-minute window. A blocked request receives HTTP 429 and a `Retry-After` header. Inactive digest rows are automatically purged after 30 days. Browser roles cannot access the private table or execute the RPC; only the service-role backend can call it. Inquiry rows are still inserted using the anon key under table RLS. Run `supabase/tests/inquiry_rate_limits.sql` in the dedicated project's SQL editor after applying the migration to verify the grants and the first three allowed / fourth blocked behavior. This is per-email throttling, not per-IP throttling: someone using many distinct email addresses can distribute requests across limits.
 
 ## Current limitations
 
 - Automated validation tests cover origin normalization, email shape, required fields, field limits, and Turnstile-token presence, Turnstile action/hostname matching, and challenge timestamp freshness. They do not replace a deployed browser-to-database integration test.
 - No dedicated CED Group Supabase project has been provisioned, and this migration/function have not been deployed.
-- Per-email rate limiting is implemented in source but has not been deployed or load-tested. IP-based throttling and alert delivery are not implemented.
+- Per-email rate limiting is implemented in source but has not been deployed or load-tested. The SQL regression script is manual, not part of GitHub Actions. IP-based throttling and alert delivery are not implemented.
 - Do not claim inquiry submission is live until the project is provisioned, migration and function are deployed, and a real browser-to-database test passes.
 
 Never place a Supabase service-role or secret key in `index.html`, `script.js`, or any `NEXT_PUBLIC_*` variable.

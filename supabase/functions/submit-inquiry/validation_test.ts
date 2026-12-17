@@ -1,4 +1,4 @@
-import { normalizeOrigin, validEmail, validateInquiry } from "./validation.ts";
+import { normalizeOrigin, validEmail, validTurnstileResult, validateInquiry } from "./validation.ts";
 
 function assertEquals(actual: unknown, expected: unknown): void {
   if (JSON.stringify(actual) !== JSON.stringify(expected)) {

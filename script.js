@@ -134,13 +134,13 @@ if(backTop)backTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:
 (()=>{
  const form=document.getElementById('project-brief');
  const copy=document.getElementById('copy-brief');
+ const download=document.getElementById('download-brief');
  const feedback=document.getElementById('brief-feedback');
- if(!form||!copy||!feedback)return;
+ if(!form||!copy||!download||!feedback)return;
  let prepared='';
- form.addEventListener('submit',event=>{
-   event.preventDefault();
+ const buildBrief=()=>{
    const data=new FormData(form);
-   prepared=[
+   return [
      'CED GROUP — PROJECT BRIEF',
      'Name: '+String(data.get('name')||'').trim(),
      'Email: '+String(data.get('email')||'').trim(),
@@ -149,8 +149,14 @@ if(backTop)backTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:
      'Goal / opportunity:',
      String(data.get('goal')||'').trim()
    ].join('\n');
+ };
+ form.addEventListener('submit',event=>{
+   event.preventDefault();
+   if(!form.reportValidity())return;
+   prepared=buildBrief();
    copy.disabled=false;
-   feedback.textContent='Your project brief is ready. Copy it to share through your preferred email or messaging app.';
+   download.disabled=false;
+   feedback.textContent='Your project brief is ready. Copy it or download it, then share it yourself. Nothing has been sent.';
    copy.focus();
  });
  copy.addEventListener('click',async()=>{
@@ -160,18 +166,35 @@ if(backTop)backTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:
        await navigator.clipboard.writeText(prepared);
      }else{
        const field=document.createElement('textarea');
-       field.value=prepared;field.setAttribute('readonly','');
-       field.style.position='fixed';field.style.opacity='0';
-       document.body.appendChild(field);field.select();
-       const ok=document.execCommand('copy');field.remove();
-       if(!ok)throw new Error('Copy unavailable');
+       field.value=prepared;
+       field.setAttribute('readonly','');
+       field.style.position='fixed';
+       field.style.opacity='0';
+       document.body.appendChild(field);
+       field.select();
+       const copied=document.execCommand('copy');
+       field.remove();
+       if(!copied)throw new Error('Clipboard unavailable');
      }
-     feedback.textContent='Project brief copied. You can now paste and send it yourself.';
+     feedback.textContent='Project brief copied. You can paste and send it yourself.';
    }catch(error){
-     feedback.textContent='Copy was blocked by your browser. Please select and copy the brief details manually.';
+     feedback.textContent='Your browser blocked copying. Try downloading the brief instead.';
    }
  });
-})();
+ download.addEventListener('click',()=>{
+   if(!prepared)return;
+   const blob=new Blob([prepared],{type:'text/plain;charset=utf-8'});
+   const url=URL.createObjectURL(blob);
+   const link=document.createElement('a');
+   link.href=url;
+   link.download='ced-group-project-brief.txt';
+   document.body.appendChild(link);
+   link.click();
+   link.remove();
+   window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+   feedback.textContent='Project brief downloaded. Nothing has been sent to CED Group.';
+ });
+})(); 
 
 
 // Accessible portfolio category filters.
@@ -195,35 +218,4 @@ if(backTop)backTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:
    });
    if(count)count.textContent=filter==='all'?'Showing all '+visible+' directions':'Showing '+visible+' '+filter+' direction'+(visible===1?'':'s');
  }));
-})();
-
-// Allow visitors to save the locally generated project brief as a text file.
-(()=>{
- const download=document.getElementById('download-brief');
- const copy=document.getElementById('copy-brief');
- const form=document.getElementById('project-brief');
- if(!download||!form)return;
- let prepared='';
- const build=()=>{
-   const data=new FormData(form);
-   prepared=[
-     'CED GROUP — PROJECT BRIEF',
-     'Name: '+String(data.get('name')||'').trim(),
-     'Email: '+String(data.get('email')||'').trim(),
-     'Area: '+String(data.get('service')||'').trim(),
-     '',
-     'Goal / opportunity:',
-     String(data.get('goal')||'').trim()
-   ].join('\n');
- };
- form.addEventListener('submit',()=>{build();download.disabled=false;});
- download.addEventListener('click',()=>{
-   if(!prepared)return;
-   const blob=new Blob([prepared],{type:'text/plain;charset=utf-8'});
-   const url=URL.createObjectURL(blob);
-   const link=document.createElement('a');
-   link.href=url;link.download='ced-group-project-brief.txt';
-   document.body.appendChild(link);link.click();link.remove();
-   setTimeout(()=>URL.revokeObjectURL(url),1000);
- });
 })();

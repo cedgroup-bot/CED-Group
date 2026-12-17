@@ -42,6 +42,7 @@ if (!validConfig(config)) {
   });
 
   async function verifyAdministrator(session) {
+    lockDashboard();
     if (!session?.access_token) return false;
     const { data, error } = await supabase.auth.getUser(session.access_token);
     if (error || !data?.user) return false;

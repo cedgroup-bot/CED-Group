@@ -10,6 +10,7 @@ on:
       - "supabase/config.toml"
       - "supabase/functions/admin-abuse-metrics/**"
       - "admin/notifications.js"
+      - "admin/security-center.js"
       - "admin/index.html"
       - "supabase/migrations/20261217030000_ced_group_admin_notifications.sql"
       - "supabase/migrations/20261217040000_ced_group_notification_delivery.sql"

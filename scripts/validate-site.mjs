@@ -7,12 +7,12 @@ const errors = [];
 const ids = new Set();
 
 for (const match of html.matchAll(/\bid\s*=\s*["']([^"']+)["']/gi)) {
-  if (ids.has(match[1])) errors.push(\`Duplicate id: \${match[1]}\`);
+  if (ids.has(match[1])) errors.push("Duplicate id: " + match[1]);
   ids.add(match[1]);
 }
 
 for (const match of html.matchAll(/\bhref\s*=\s*["']#([^"']+)["']/gi)) {
-  if (!ids.has(match[1])) errors.push(\`Broken section link: #\${match[1]}\`);
+  if (!ids.has(match[1])) errors.push("Broken section link: #" + match[1]);
 }
 
 for (const match of html.matchAll(/<(?:img|input|meta|link|script|source)\b[^>]*>/gi)) {
@@ -27,11 +27,11 @@ for (const match of html.matchAll(/\b(?:src|href)\s*=\s*["']([^"']+)["']/gi)) {
   const path = value.split(/[?#]/)[0];
   if (!path) continue;
   const target = resolve(root, path.startsWith("/") ? "." + path : path);
-  if (!existsSync(target)) errors.push(\`Missing local asset or page: \${value}\`);
+  if (!existsSync(target)) errors.push("Missing local asset or page: " + value);
 }
 
 for (const file of ["index.html", "styles.css", "script.js", "favicon.svg", "404.html"]) {
-  if (!existsSync(resolve(root, file))) errors.push(\`Required site file missing: \${file}\`);
+  if (!existsSync(resolve(root, file))) errors.push("Required site file missing: " + file);
 }
 
 if (errors.length) {

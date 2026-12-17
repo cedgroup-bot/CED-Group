@@ -40,6 +40,7 @@ if (valid) {
     }
     function edit(row) {
       currentId=row?.id||null;
+      form.elements.slug.dataset.edited="";
       form.elements.title.value=isProject?(row?.name||""):(row?.title||"");
       form.elements.slug.value=row?.slug||"";
       form.elements.status.value=row?.status||(isProject?"draft":"draft");

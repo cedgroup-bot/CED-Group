@@ -128,3 +128,47 @@ if(backTop)backTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:
   window.addEventListener('resize',resize,{passive:true});
   document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
 })();
+
+
+// Local project brief builder. It does not transmit or store form data.
+(()=>{
+ const form=document.getElementById('project-brief');
+ const copy=document.getElementById('copy-brief');
+ const feedback=document.getElementById('brief-feedback');
+ if(!form||!copy||!feedback)return;
+ let prepared='';
+ form.addEventListener('submit',event=>{
+   event.preventDefault();
+   const data=new FormData(form);
+   prepared=[
+     'CED GROUP — PROJECT BRIEF',
+     'Name: '+String(data.get('name')||'').trim(),
+     'Email: '+String(data.get('email')||'').trim(),
+     'Area: '+String(data.get('service')||'').trim(),
+     '',
+     'Goal / opportunity:',
+     String(data.get('goal')||'').trim()
+   ].join('\n');
+   copy.disabled=false;
+   feedback.textContent='Your project brief is ready. Copy it to share through your preferred email or messaging app.';
+   copy.focus();
+ });
+ copy.addEventListener('click',async()=>{
+   if(!prepared)return;
+   try{
+     if(navigator.clipboard&&window.isSecureContext){
+       await navigator.clipboard.writeText(prepared);
+     }else{
+       const field=document.createElement('textarea');
+       field.value=prepared;field.setAttribute('readonly','');
+       field.style.position='fixed';field.style.opacity='0';
+       document.body.appendChild(field);field.select();
+       const ok=document.execCommand('copy');field.remove();
+       if(!ok)throw new Error('Copy unavailable');
+     }
+     feedback.textContent='Project brief copied. You can now paste and send it yourself.';
+   }catch(error){
+     feedback.textContent='Copy was blocked by your browser. Please select and copy the brief details manually.';
+   }
+ });
+})();

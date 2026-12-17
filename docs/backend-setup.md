@@ -42,7 +42,7 @@ Set these Edge Function secrets in the dedicated CED Group project:
 - `TURNSTILE_SECRET_KEY`: the secret for the website's Turnstile widget.
 - `TURNSTILE_EXPECTED_HOSTNAME`: the exact hostname Cloudflare Turnstile should return.
 
-Create a Turnstile widget for the actual website hostname and put its public site key in `TURNSTILE_SITE_KEY` in the local `public-config.js`. The website form sends name, email, service, goal and the short-lived Turnstile token to `https://<project-ref>.supabase.co/functions/v1/submit-inquiry`; the browser never receives the Turnstile secret. The endpoint response must be HTTP 201 with `{ "ok": true }` before the form displays a received confirmation. Failed requests retain the entered fields and report that receipt was not confirmed. Deploy the function only after the database migration and secrets are configured. The function configuration in `supabase/config.toml` sets `verify_jwt = false` only for this endpoint; the handler still requires the configured origin and successful Turnstile verification.
+Create a Turnstile widget for the actual website hostname and put its public site key in `TURNSTILE_SITE_KEY` in the local `public-config.js`. The website form sends name, email, service, goal and the short-lived Turnstile token to `https://<project-ref>.supabase.co/functions/v1/submit-inquiry`; the browser never receives the Turnstile secret. The widget and server both require the Turnstile action `ced_group_inquiry`; the server also checks the exact hostname and that `challenge_ts` is within five minutes (allowing up to one minute of clock skew). The endpoint response must be HTTP 201 with `{ "ok": true }` before the form displays a received confirmation. Failed requests retain the entered fields and report that receipt was not confirmed. Deploy the function only after the database migration and secrets are configured. The function configuration in `supabase/config.toml` sets `verify_jwt = false` only for this endpoint; the handler still requires the configured origin and successful Turnstile verification.
 
 ## Public website CMS connection
 
@@ -50,7 +50,7 @@ The static site loads `public-cms.js` as a read-only browser client. The site lo
 
 ## Current limitations
 
-- Automated validation tests cover origin normalization, email shape, required fields, field limits, and Turnstile-token presence. They do not replace a deployed browser-to-database integration test.
+- Automated validation tests cover origin normalization, email shape, required fields, field limits, and Turnstile-token presence, Turnstile action/hostname matching, and challenge timestamp freshness. They do not replace a deployed browser-to-database integration test.
 - No dedicated CED Group Supabase project has been provisioned, and this migration/function have not been deployed.
 - Persistent rate limiting and a private admin dashboard are not implemented yet. Turnstile and strict validation are abuse controls, but they are not a substitute for server-side rate limiting.
 - Do not claim inquiry submission is live until the project is provisioned, migration and function are deployed, and a real browser-to-database test passes.

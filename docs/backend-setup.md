@@ -40,6 +40,10 @@ Set these Edge Function secrets in the dedicated CED Group project:
 
 Create a Turnstile widget for the actual website hostname and use its site key in the browser form. Deploy the function only after the database migration and secrets are configured. The function configuration in `supabase/config.toml` sets `verify_jwt = false` only for this endpoint; the handler still requires the configured origin and successful Turnstile verification.
 
+## Public website CMS connection
+
+The static site loads `public-cms.js` as a read-only browser client. Copy `public-config.example.js` to `public-config.js`, then set the dedicated CED Group project's HTTPS URL and publishable/anon key. `public-config.js` is ignored by Git. The browser client reads only the published `home` row from `site_content` and active/completed rows from `projects`; RLS is the authorization boundary. If configuration or a read fails, the existing static website remains visible. The home row's optional JSON content keys are `hero_eyebrow`, `hero_copy`, `about_heading`, `about_copy`, `focus_heading`, `contact_heading`, and `meta_description`.
+
 ## Current limitations
 
 - The static GitHub Pages form is not wired to this endpoint yet.

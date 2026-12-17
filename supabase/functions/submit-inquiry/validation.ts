@@ -37,3 +37,25 @@ export function validateInquiry(body: Record<string, unknown>): ValidInquiry | n
 
   return { name, email, service, goal, turnstileToken };
 }
+
+export type TurnstileResult = {
+  success?: boolean;
+  hostname?: string;
+  action?: string;
+  challenge_ts?: string;
+};
+
+export function validTurnstileResult(
+  result: TurnstileResult,
+  expectedHostname: string,
+  nowMs = Date.now(),
+): boolean {
+  if (result.success !== true ||
+      result.hostname !== expectedHostname ||
+      result.action !== "ced_group_inquiry" ||
+      typeof result.challenge_ts !== "string") return false;
+
+  const challengeTime = Date.parse(result.challenge_ts);
+  const ageMs = nowMs - challengeTime;
+  return Number.isFinite(challengeTime) && ageMs >= -60_000 && ageMs <= 5 * 60_000;
+}

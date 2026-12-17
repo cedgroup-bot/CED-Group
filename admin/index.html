@@ -50,7 +50,22 @@
 </style>
 </head>
 <body>
-<div class="shell">
+<section class="auth-gate" id="auth-gate" aria-labelledby="auth-title">
+  <div class="auth-card">
+    <div class="auth-brand">CED GROUP / ADMIN</div>
+    <h1 id="auth-title">Administrator sign in</h1>
+    <p>Authorized CED Group administrators only. Access is verified against trusted account roles.</p>
+    <form id="admin-login-form">
+      <label for="admin-email">Email address</label>
+      <input id="admin-email" name="email" type="email" autocomplete="username" required>
+      <label for="admin-password">Password</label>
+      <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Sign in securely</button>
+    </form>
+    <div id="auth-message" role="status" aria-live="polite">Checking authentication configuration…</div>
+  </div>
+</section>
+<div class="shell" hidden>
 <aside class="sidebar" id="sidebar">
 <div class="brand"><span class="mark">C</span><span>CED GROUP<small>ADMINISTRATION</small></span></div>
 <div class="nav-label">WORKSPACE</div>
@@ -113,5 +128,7 @@ document.getElementById('mobile-menu').addEventListener('click',()=>document.get
 function tick(){document.getElementById('clock').textContent=new Intl.DateTimeFormat('en-PH',{timeZone:'Asia/Manila',weekday:'long',month:'long',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:true}).format(new Date())+' · PHT'}
 tick();setInterval(tick,30000);
 </script>
+<script type="module" src="./auth.js"></script>
+<script type="module" src="./enquiries.js"></script>
 </body>
 </html>

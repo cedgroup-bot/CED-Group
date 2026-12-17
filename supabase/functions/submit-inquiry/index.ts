@@ -1,4 +1,4 @@
-import { normalizeOrigin, validateInquiry } from "./validation.ts";
+import { normalizeOrigin, validTurnstileResult, validateInquiry } from "./validation.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
 
 const encoder = new TextEncoder();
@@ -92,7 +92,7 @@ Deno.serve(async (req: Request) => {
   const clientIp = req.headers.get("cf-connecting-ip");
   if (clientIp) formData.set("remoteip", clientIp);
 
-  let verification: { success?: boolean; hostname?: string };
+  let verification: { success?: boolean; hostname?: string; action?: string; challenge_ts?: string };
   try {
     const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
@@ -105,7 +105,7 @@ Deno.serve(async (req: Request) => {
     return json(503, { error: "Security verification is temporarily unavailable. Please try again." }, corsHeaders);
   }
 
-  if (!verification.success || verification.hostname !== expectedHostname) {
+  if (!validTurnstileResult(verification, expectedHostname)) {
     return json(400, { error: "Security verification failed. Please try again." }, corsHeaders);
   }
 

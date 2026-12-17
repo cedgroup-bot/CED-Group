@@ -12,10 +12,11 @@ async function notifyAdmins(client: any, event: {
   details?: Record<string, unknown>;
   dedupeKey: string;
 }) {
+  const { dedupeKey, ...notification } = event;
   const { error } = await client.from("admin_notifications").upsert({
-    ...event,
-    dedupe_key: event.dedupeKey,
-    details: event.details ?? {},
+    ...notification,
+    dedupe_key: dedupeKey,
+    details: notification.details ?? {},
   }, { onConflict: "dedupe_key", ignoreDuplicates: true });
   if (error) console.error("Admin notification write failed:", error.code ?? "unknown");
 }

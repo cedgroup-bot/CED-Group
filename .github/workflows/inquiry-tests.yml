@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "supabase/functions/submit-inquiry/**"
+      - "supabase/functions/deliver-admin-notification-email/**"
       - "supabase/functions/admin-abuse-metrics/**"
       - "admin/notifications.js"
       - "admin/index.html"
@@ -39,5 +40,7 @@ jobs:
         run: deno check --no-remote supabase/functions/submit-inquiry/validation.ts
       - name: Type-check inquiry Edge Function
         run: deno check supabase/functions/submit-inquiry/index.ts
+      - name: Type-check administrator email delivery function
+        run: deno check supabase/functions/deliver-admin-notification-email/index.ts
       - name: Type-check admin abuse metrics function
         run: deno check supabase/functions/admin-abuse-metrics/index.ts

@@ -1,3 +1,4 @@
+import { normalizeOrigin, validateInquiry } from "./validation.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.95.0";
 
 const encoder = new TextEncoder();
@@ -8,21 +9,6 @@ function json(status: number, body: Record<string, unknown>, headers: HeadersIni
     status,
     headers: { "content-type": "application/json; charset=utf-8", ...headers },
   });
-}
-
-function normalizeOrigin(value: string | null): string | null {
-  if (!value) return null;
-  try {
-    const url = new URL(value);
-    if (url.protocol !== "https:" && url.hostname !== "localhost") return null;
-    return url.origin;
-  } catch {
-    return null;
-  }
-}
-
-function validEmail(value: string): boolean {
-  return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
 Deno.serve(async (req: Request) => {
@@ -84,19 +70,11 @@ Deno.serve(async (req: Request) => {
     return json(400, { error: "Invalid JSON." }, corsHeaders);
   }
 
-  const name = typeof body.name === "string" ? body.name.trim() : "";
-  const email = typeof body.email === "string" ? body.email.trim() : "";
-  const service = typeof body.service === "string" ? body.service.trim() : "";
-  const goal = typeof body.goal === "string" ? body.goal.trim() : "";
-  const turnstileToken = typeof body.turnstileToken === "string" ? body.turnstileToken : "";
-
-  if (name.length < 2 || name.length > 120 ||
-      !validEmail(email) ||
-      service.length < 2 || service.length > 120 ||
-      goal.length < 10 || goal.length > 5_000 ||
-      turnstileToken.length < 10 || turnstileToken.length > 2_048) {
+  const inquiry = validateInquiry(body);
+  if (!inquiry) {
     return json(400, { error: "Please check the inquiry details and security verification." }, corsHeaders);
   }
+  const { name, email, service, goal, turnstileToken } = inquiry;
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");

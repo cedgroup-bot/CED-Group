@@ -38,7 +38,7 @@ Set these Edge Function secrets in the dedicated CED Group project:
 - `TURNSTILE_SECRET_KEY`: the secret for the website's Turnstile widget.
 - `TURNSTILE_EXPECTED_HOSTNAME`: the exact hostname Cloudflare Turnstile should return.
 
-Create a Turnstile widget for the actual website hostname and use its site key in the browser form. Deploy the function only after the database migration and secrets are configured. The function configuration in `supabase/config.toml` sets `verify_jwt = false` only for this endpoint; the handler still requires the configured origin and successful Turnstile verification.
+Create a Turnstile widget for the actual website hostname and put its public site key in `TURNSTILE_SITE_KEY` in the local `public-config.js`. The website form sends name, email, service, goal and the short-lived Turnstile token to `https://<project-ref>.supabase.co/functions/v1/submit-inquiry`; the browser never receives the Turnstile secret. The endpoint response must be HTTP 201 with `{ "ok": true }` before the form displays a received confirmation. Failed requests retain the entered fields and report that receipt was not confirmed. Deploy the function only after the database migration and secrets are configured. The function configuration in `supabase/config.toml` sets `verify_jwt = false` only for this endpoint; the handler still requires the configured origin and successful Turnstile verification.
 
 ## Public website CMS connection
 
